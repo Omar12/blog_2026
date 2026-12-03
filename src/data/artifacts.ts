@@ -52,5 +52,13 @@ export const CLAUDE_ARTIFACTS: ClaudeArtifact[] = [
     date: '2026-02-08',
     tags: ['datamosh', 'webcam', 'browser-api'],
     type: 'html'
+  },
+  {
+    slug: 'gta-photo-studio',
+    title: 'Vice City Photo Studio',
+    description: 'A field guide to GTA VI photo mode: aesthetic recipes, camera, lighting and color grading.',
+    date: '2026-12-03',
+    tags: ['guide', 'photography', 'gaming'],
+    type: 'html'
   }
 ];
