@@ -1092,9 +1092,10 @@
               <label class="field-label">Toggles</label>
               <div class="toggle-row">
                 <label class="toggle"><input type="checkbox" id="b-raw"> <code>--raw</code> literal</label>
-                <label class="toggle"><input type="checkbox" id="b-tile"> <code>--tile</code> pattern</label>
+                <label class="toggle"><select class="field-input" id="b-tile" style="width:auto;padding:4px 26px 4px 8px;font-size:12px;"><option value="">no tile</option><option value="--tile">--tile both</option><option value="--tile x">--tile x</option><option value="--tile y">--tile y</option></select></label>
                 <label class="toggle"><input type="checkbox" id="b-weird"> <code>--weird</code></label>
                 <label class="toggle"><input type="checkbox" id="b-p"> <code>--p</code> personalize</label>
+                <label class="toggle"><input type="checkbox" id="b-thinking"> <code>--thinking</code> V9</label>
               </div>
             </div>
 
@@ -1161,11 +1162,11 @@
    CONTENT — edit here. Strings may contain inline HTML.
    ════════════════════════════════════════════════════════════ */
 
-const V = '8.2'; // current default model version
+const V = '9'; // current default model version
 
 const META = {
-  eyebrow: `V${V} — Updated Nov 2026`,
-  tags: [`V7 · V${V} · Niji 7`, 'Style Refs · Edit Model · Moodboards', 'HD · Draft · Thinking Mode'],
+  eyebrow: `V${V} — Updated Dec 2026`,
+  tags: [`V7 · V8.2 · V${V} · Niji 7`, 'Style Refs · Edit Model · Moodboards', 'HD · 4K Upscaler · Thinking Mode'],
 };
 
 // Builder "Model / Quality" dropdown. First entry is the default.
@@ -1173,13 +1174,19 @@ const MODELS = [
   { value: `--v ${V}`,       label: `V${V} (default)` },
   { value: `--v ${V} --sd`,  label: `V${V} SD (explore)` },
   { value: `--v ${V} --hd`,  label: `V${V} HD (final)` },
-  { value: '--v 8.1',        label: 'V8.1 (previous)' },
+  { value: `--v ${V} --thinking`, label: `V${V} + Thinking` },
+  { value: '--v 8.2',        label: 'V8.2 (previous)' },
   { value: '--v 7',          label: 'V7 (Omni Ref)' },
   { value: '--niji 7',       label: 'Niji 7 (anime)' },
 ];
 
 // Newest first. [date, change]
 const CHANGELOG = [
+  ['Dec 2026', '<strong>V9 becomes the default</strong> (Dec 9). Follows prompts up to about 4× longer than V8.2 and renders text up to a paragraph long, plus cleaner typography and simple diagrams. V8.2 stays selectable with <code>--v 8.2</code>.'],
+  ['Dec 2026', '<strong>Thinking Mode on the first pass</strong>: add <code>--thinking</code> (or turn it on in the Image menu) on V9. On V8.2 it is still only a rerun.'],
+  ['Dec 2026', '<strong>4K upscaler</strong> replaces the 2K upscaler: SD images upscale 4×, HD images 2×, both to 4096px.'],
+  ['Dec 2026', '<strong>One-direction tiling</strong>: <code>--tile x</code> repeats horizontally, <code>--tile y</code> vertically. Plain <code>--tile</code> still repeats both ways.'],
+  ['Dec 2026', '<strong>Live previews</strong> on the new website (web only, rolling out gradually). Personalization profiles, sref codes, and Moodboards carry over to V9. Turbo mode is not available on V9, and there is no V9 Niji.'],
   ['Oct 2026', '<strong>Thinking Mode</strong> (alpha): "Rerun (Thinking)" on a V8.2 job checks the image against your prompt and regenerates. Aims at prompt accuracy, typography, and coherence.'],
   ['Oct 2026', '<strong>Shared folders</strong>: invite collaborators or viewers, or share a folder by link.'],
   ['Sep 2026', '<strong>Inpainting and outpainting now use the Edit Model</strong>: only the selected pixels change, and repeated edits keep their quality. <code>--tile</code> is now seamless on V8.1 and V8.2.'],
@@ -1217,7 +1224,7 @@ const SECTIONS = [
           ['Lock Direction', 'Use seed, references, or personalization to anchor the aesthetic.'],
           ['Refine', 'Tighten parameters and edit the prompt based on what you found.'],
           ['Edit', 'Use the Edit Model (instructions, inpaint, outpaint), Vary Region, Remix, Pan, or Zoom Out for targeted fixes.'],
-          ['Finalize', 'Generate in HD and export at the correct aspect ratio.'],
+          ['Finalize', 'Generate in HD (with <code>--thinking</code> if accuracy matters), upscale to 4K if needed, and export at the correct aspect ratio.'],
         ] },
       ] },
     ],
@@ -1229,15 +1236,17 @@ const SECTIONS = [
       { p: 'The model version changes everything: prompt obedience, style, available parameters, and editing compatibility. Make this decision first.' },
       { table: [['Use Case', 'Best Starting Point'],
         ['General high-quality images', `<strong>V${V}</strong> (default)`],
-        ['Fast exploration / drafts', `<strong>Draft Mode</strong> (24-image grid, web) or <strong>V${V} <code>--sd</code></strong>`],
+        ['Fast exploration / drafts', `<strong>V${V} <code>--sd</code></strong>, or <strong>Draft Mode</strong> (web; check V${V} support)`],
         ['Higher-res final images', `<strong>V${V} <code>--hd</code></strong> (native 2048px)`],
         ['Character / object consistency', `<strong>V${V} Edit Model</strong> with references, or <strong>V7 + Omni Reference</strong>`],
-        ['Anime / manga / Eastern illustration', '<strong>Niji 7</strong>'],
+        ['Anime / manga / Eastern illustration', '<strong>Niji 7</strong> (separate model, no V9 version)'],
         ['Less "Midjourney-pretty" / more literal', '<strong>Raw mode</strong>'],
-        ['Matching an existing V8.1 series', '<strong>V8.1</strong> (still selectable)'],
+        ['Prompt accuracy / text in the image', `<strong>V${V} <code>--thinking</code></strong>`],
+        ['Print / large-format output', `<strong>V${V} <code>--hd</code></strong>, then the 4K upscaler`],
+        ['Matching an existing V8.2 series', '<strong>V8.2</strong> (still selectable)'],
         ['Omni Reference', '<strong>V7</strong>'],
       ] },
-      { callout: [`V${V} Focus`, `V${V} has been the default since July 24, 2026. It focuses on aesthetics, image quality, and Personalization, with fewer random low-quality results than V8.1. It also includes the new Edit Model.`] },
+      { callout: [`V${V} Focus`, `V${V} has been the default since December 9, 2026. It follows much longer prompts than V8.2, renders readable text and simple diagrams, and adds first-pass Thinking Mode and a 4K upscaler. Your Personalization profiles, sref codes, and Moodboards still work. Niji and Turbo mode are not available on V${V}.`] },
     ],
   },
   {
@@ -1278,7 +1287,7 @@ realistic textures, high contrast, shallow depth of field
         ['Editorial / photography', '<code>--ar 3:2</code>'],
         ['Poster', '<code>--ar 2:3</code>'],
       ] },
-      { callout: ['Limits', 'The V8 family allows ratios up to <code>14:1</code>, but only up to <code>4:1</code> in HD.'] },
+      { callout: ['Limits', 'V8.2 allows ratios up to <code>14:1</code>, but only up to <code>4:1</code> in HD. Treat those as the safe limits on V9 until Midjourney publishes its own.'] },
     ],
   },
   {
@@ -1327,7 +1336,7 @@ natural light, realistic street photography --raw --ar 3:2 --v ${V}` },
     title: 'Seed — <em><code>--seed</code></em>',
     blocks: [
       { p: 'Seeds help you reproduce or systematically vary from a similar starting point. Essential for A/B testing prompt changes and building consistent visual series.' },
-      { callout: ['Important Caveat', 'Seeds are directional, not absolute. On the V8 family the same seed and prompt give near-identical results, not exact copies. Results also shift across model versions, between SD and HD, or with significant prompt changes.'] },
+      { callout: ['Important Caveat', 'Seeds are directional, not absolute. On V8 and V9 the same seed and prompt give near-identical results, not exact copies. Results also shift across model versions, between SD and HD, or with significant prompt changes.'] },
       { p: 'Use seed when comparing parameter changes, trying alternate styles while preserving composition, or A/B testing prompt wording with a controlled variable.' },
     ],
   },
@@ -1346,17 +1355,20 @@ soft morning light --no text, logo, watermark, hands --ar 4:5` },
     title: 'Tile, Weird <em>+ More</em>',
     blocks: [
       { sub: 'Tile — <code>--tile</code>', blocks: [
-        { p: 'Creates seamless repeating patterns. Great for wallpaper, textiles, game textures, branding systems, and wrapping paper. Since September 2026, tiles on V8.1 and V8.2 blend without visible seams. <code>--tile</code> does not work with attached images or the Edit Model.' },
+        { p: 'Creates seamless repeating patterns. Great for wallpaper, textiles, game textures, branding systems, and wrapping paper. Tiles on V8.1, V8.2, and V9 blend without visible seams. <code>--tile</code> does not work with attached images or the Edit Model.' },
         { pre: `hand-drawn botanical pattern, Pacific Northwest ferns and mushrooms,
 vintage textile print --tile --ar 1:1` },
+        { p: 'New in V9: <code>--tile x</code> repeats only left-to-right and <code>--tile y</code> only top-to-bottom. Use them for borders, friezes, scrolling game backgrounds, and ribbon or tape designs.' },
+        { pre: `wide panoramic desert canyon at dusk, layered sandstone ridges,
+side-scrolling game background --tile x --ar 4:1 --v ${V}` },
       ] },
       { sub: 'Weird — <code>--weird</code>', blocks: [
         { p: "Pushes images into stranger, more unexpected territory. Use when you're stuck in predictable outputs or want genuinely surprising forms. Range is 0–3000." },
         { pre: `a luxury perfume bottle designed by alien oceanographers,
 iridescent glass, museum product photography --weird 500 --s 400 --ar 4:5` },
       ] },
-      { sub: 'Not on V8', blocks: [
-        { p: '<code>--q</code> (quality) works only on V7. <code>--cref</code> (Character Reference) is gone: use the Edit Model on V8, or Omni Reference on V7.' },
+      { sub: 'Not on V8 or V9', blocks: [
+        { p: '<code>--q</code> (quality) works only on V7. <code>--cref</code> (Character Reference) is gone: use the Edit Model on V8 and V9, or Omni Reference on V7. Turbo mode and <code>--niji</code> are not available with V9.' },
       ] },
     ],
   },
@@ -1368,7 +1380,7 @@ iridescent glass, museum product photography --weird 500 --s 400 --ar 4:5` },
       { table: [['Reference Type', 'Best For', 'Think of it as'],
         ['Image Prompt (<code>--iw</code>)', 'General visual influence, composition, palette', '"Use this as inspiration"'],
         ['Style Reference (<code>--sref</code>)', 'Color, texture, lighting, medium, vibe', '"Make it feel like this"'],
-        [`Edit Model (V${V})`, 'Subject consistency, instruction edits, up to 4 refs', '"Put these subjects in a new image"'],
+        ['Edit Model (V8.2 / V9)', 'Subject consistency, instruction edits, up to 4 refs', '"Put these subjects in a new image"'],
         ['Omni Reference (<code>--oref</code>, V7)', 'Specific character / object on V7', '"Put this subject in the new image"'],
         ['Moodboard (<code>--p</code>)', 'Broad project-level visual identity', '"Use this world / style system"'],
         ['Personalization (<code>--p</code>)', 'Your general aesthetic preference', '"Make it more like what I like"'],
@@ -1399,7 +1411,8 @@ iridescent glass, museum product photography --weird 500 --s 400 --ar 4:5` },
     id: 'oref', group: 'References', nav: 'Edit Model + Omni Ref',
     title: 'Edit Model <em>+ Omni Reference</em>',
     blocks: [
-      { p: `For subject consistency on V${V}, use the <strong>Edit Model</strong> (August 2026). It replaces Omni Reference in the V8 family. Give it written instructions and up to 4 reference images. It also handles inpainting and outpainting.` },
+      { p: `For subject consistency on V${V}, use the <strong>Edit Model</strong> (August 2026). It replaces Omni Reference from V8 onward. Give it written instructions and up to 4 reference images. It also handles inpainting and outpainting.` },
+      { callout: ['V9 Note', 'Early reports disagree on whether V9 ships a new, higher-quality edit model that keeps faces and characters more consistent between scenes, or whether edits still run on the V8.2 Edit Model. The workflow below is the same either way.'] },
       { sub: 'Using the Edit Model', blocks: [
         { steps: [
           ['Web', 'Drag images into the prompt bar, click <strong>edit</strong> in the lightbox, or upload in the <strong>edit</strong> tab.'],
@@ -1411,7 +1424,7 @@ iridescent glass, museum product photography --weird 500 --s 400 --ar 4:5` },
 cinematic backlight --edit [robot image URL] --ar 4:5` },
       ] },
       { sub: 'Omni Reference — <code>--oref</code> (V7)', blocks: [
-        { callout: ['V7 Only', 'Omni Reference requires <code>--v 7</code> and does not work on V8. It costs more GPU time than regular V7 images and has limits with some outpainting workflows.'] },
+        { callout: ['V7 Only', 'Omni Reference requires <code>--v 7</code> and does not work on V8 or V9. It costs more GPU time than regular V7 images and has limits with some outpainting workflows.'] },
         { pre: `a heroic portrait of the same robot gardener standing in a misty Pacific Northwest forest,
 cinematic backlight --oref [robot image] --ow 300 --ar 4:5 --v 7` },
         { p: 'Combine it with a Style Reference for campaign consistency: same subject, new location, locked look.' },
@@ -1445,7 +1458,7 @@ cinematic street photography
       { p: 'Acts like a style assistant. Learns from images you\'ve liked and uses that information to tailor generations toward your taste. Useful for less generic outputs and building a consistent "house style."' },
       { pre: `a minimalist poster of Jupiter over a calm ocean,
 geometric shapes, elegant negative space --p --ar 2:3 --v ${V}` },
-      { callout: ['Profiles Across Versions', 'Your global V7 profile works on V8.1 and V8.2. V8 profiles do not work on V7. A new profile targets your current default version, so set the version before you click New Profile.'] },
+      { callout: ['Profiles Across Versions', 'Your existing profiles, sref codes, and Moodboards carry over to V9. Your global V7 profile works on V8.1 and V8.2, but V8 profiles do not work on V7. A new profile targets your current default version, so set the version before you click New Profile.'] },
     ],
   },
   {
@@ -1461,14 +1474,16 @@ geometric shapes, elegant negative space --p --ar 2:3 --v ${V}` },
         ['Remix', 'Change the prompt while keeping overall structure'],
         ['Pan', 'Extend the scene left / right / up / down'],
         ['Zoom Out', 'Reveal more context around the image'],
-        ['Rerun (Thinking)', 'Alpha, V8.2 only. The model checks the image against your prompt and regenerates'],
+        ['Thinking (<code>--thinking</code>)', 'The model checks the image against your prompt and regenerates. On V9 add it to the first pass; on V8.2 use Rerun (Thinking)'],
+        ['Upscale (4K)', 'The image is final and you need print or large-display resolution (4096px)'],
       ] },
       { sub: 'Decision Tree', blocks: [
         { table: [['Problem', 'Best Tool'],
           ['Face almost right, slight improvement needed', 'Vary Subtle'],
           ['Good composition, but outfit or setting should change', 'Edit (instructions) or Remix'],
           ['One hand / object / sign is wrong', 'Vary Region'],
-          ['Image ignores part of the prompt or garbles text', 'Rerun (Thinking), alpha'],
+          ['Image ignores part of the prompt or garbles text', '<code>--thinking</code> (V9) or Rerun (Thinking) (V8.2)'],
+          ['Final needs more resolution than 2048px', '4K upscaler'],
           ['Image is too cropped', 'Zoom Out'],
           ['Need more space on one side', 'Pan'],
           ['Need to edit an uploaded image', 'Edit tab / Web Editor'],
@@ -1480,12 +1495,14 @@ geometric shapes, elegant negative space --p --ar 2:3 --v ${V}` },
     id: 'hd', group: 'Workflow', nav: 'HD & Quality',
     title: 'HD & Final <em>Quality</em>',
     blocks: [
-      { p: "The key rule: <strong>don't burn HD generations during exploration</strong>. Use Draft Mode or SD to find the right image, then generate the final version in HD." },
-      { table: [['Stage', 'Mode', 'Cost'],
-        ['Rapid ideation', 'Draft Mode (web): 24 images at 512px', '0.4 GPU min'],
-        ['Exploration', `<code>--v ${V} --sd</code>`, '0.8 GPU min'],
-        ['Final image', `<code>--v ${V} --hd</code>: native 2048px, no upscale step`, '1.3 GPU min'],
+      { p: "The key rule: <strong>don't burn HD generations during exploration</strong>. Use SD to find the right image, then generate the final version in HD. V9 HD costs noticeably more than V8.2 HD, so this matters more now." },
+      { table: [['Stage', 'Mode', 'Fast GPU Cost'],
+        ['Exploration', `<code>--v ${V} --sd</code>`, 'Less than HD'],
+        ['Final image', `<code>--v ${V} --hd</code>: native 2048px`, '~2.0 min per grid (V8.2: ~1.3)'],
+        ['Print / large format', '4K upscaler: SD 4×, HD 2×, both to 4096px', '~2.5 min'],
+        ['Prompt-accurate final', `Add <code>--thinking</code>`, 'Extra; varies'],
       ] },
+      { callout: ['Cost Figures', 'V9 cost figures come from early user reports, not an official Midjourney price sheet. Check your account usage before running big HD or 4K batches.'] },
       { callout: ['Note', '"Run as HD" reruns the job rather than upscaling it, so results may shift slightly. Pan, Zoom Out, and Vary Region on an HD image produce an SD result. Upscale it to get back to HD.'] },
     ],
   },
@@ -1512,7 +1529,7 @@ architectural visualization, realistic, clean composition
 [composition / camera angle], [medium or rendering style],
 [materials / textures], [mood], [important details], [constraints]
 --ar [ratio] --s [value] --c [value]
---raw / --p / --sref / --edit (as needed)
+--raw / --p / --sref / --edit / --thinking (as needed)
 --v [version]` }] },
     ],
   },
@@ -1521,7 +1538,7 @@ architectural visualization, realistic, clean composition
     title: 'Workflows by <em>Use Case</em>',
     blocks: [
       { sub: 'Social Media', blocks: [
-        { p: 'Generate in <code>--ar 4:5</code> or <code>--ar 9:16</code>. Use a strong subject and a simple background. Apply <code>--sref</code> for brand consistency. Add text in Canva or Figma, not in Midjourney.' },
+        { p: 'Generate in <code>--ar 4:5</code> or <code>--ar 9:16</code>. Use a strong subject and a simple background. Apply <code>--sref</code> for brand consistency. V9 can render short headlines (try <code>--thinking</code>), but put exact brand copy in with Canva or Figma.' },
       ] },
       { sub: 'YouTube Thumbnails', blocks: [
         { p: 'Use <code>--ar 16:9</code>. Keep composition simple: one expressive subject. Leave negative space for text overlay. Add text externally.' },
@@ -1549,7 +1566,8 @@ soft overcast light, natural textures, calm atmosphere
     title: '<em>Troubleshooting</em> Guide',
     blocks: [
       { trouble: [
-        ['Image is beautiful but not what I asked for', 'Add <code>--raw --s 50</code>. Make the prompt more literal. Remove poetic language. Add concrete constraints. On V8.2, try Rerun (Thinking) (alpha). Bad: <code>"mysterious beautiful futuristic vibe"</code> → Better: <code>"realistic photo of a compact electric motorcycle parked outside a concrete apartment building at night"</code>'],
+        ['Image is beautiful but not what I asked for', 'Add <code>--raw --s 50</code>. Make the prompt more literal. Remove poetic language. Add concrete constraints. On V9, add <code>--thinking</code>. Bad: <code>"mysterious beautiful futuristic vibe"</code> → Better: <code>"realistic photo of a compact electric motorcycle parked outside a concrete apartment building at night"</code>'],
+        ['Text in the image is garbled', 'On V9, add <code>--thinking</code> and put the exact words in quotes: <code>a vintage diner sign that reads "OPEN ALL NIGHT"</code>. Keep it short and give the text its own clear surface.'],
         ['It keeps adding unwanted text', 'Add <code>--no text, letters, words, logo, watermark, signage</code>. Avoid prompts that describe posters with slogans unless you plan to fix text externally.'],
         ['Faces or hands are wrong', 'Try Vary Region on the problem area, or describe the fix to the Edit Model. Use a simpler prompt, lower stylize, Raw mode, closer portrait framing, or fewer characters in the scene.'],
         ['Style is inconsistent across images', 'Use <code>--sref [image] --sw 200 --p [moodboard] --seed 12345</code>. Keep prompt grammar consistent across the series.'],
@@ -1575,10 +1593,13 @@ soft overcast light, natural textures, calm atmosphere
         ['Use your taste', '<code>--p</code>'],
         ['Use project style', 'Moodboard'],
         ['Seamless pattern', '<code>--tile</code>'],
+        ['Repeat one direction only', '<code>--tile x</code> or <code>--tile y</code> (V9)'],
         ['Final high-res', '<code>--hd</code>'],
-        ['Anime style', '<code>--niji 7</code>'],
-        ['Explore faster', 'Draft Mode or <code>--sd</code>'],
-        ['Fix prompt mismatches', 'Rerun (Thinking), alpha'],
+        ['Print resolution (4096px)', '4K upscaler'],
+        ['Anime style', '<code>--niji 7</code> (not V9)'],
+        ['Explore faster', '<code>--sd</code>'],
+        ['Fix prompt mismatches / text', '<code>--thinking</code> (V9)'],
+        ['Go back to the previous model', '<code>--v 8.2</code>'],
       ] },
     ],
   },
@@ -1624,7 +1645,7 @@ soft overcast light, natural textures, calm atmosphere
       { steps: [
         ['Simple prompts + strong references', "Let the reference do the style work. Don't overload the text prompt when you have a sref or reference image attached."],
         ['Specific nouns over vague adjectives', '"35mm Kodak Portra" beats "warm film photography." "mid-century walnut desk" beats "cozy natural workspace."'],
-        ['Add text outside Midjourney', 'Generate the image clean, then add typography in Canva, Figma, or Photoshop.'],
+        ['Know when to add text yourself', 'V9 handles short text and simple typography well, especially with <code>--thinking</code>. For exact copy, logos, or long passages, generate clean and add the type in Canva, Figma, or Photoshop.'],
         ['Save a prompt journal', 'Track: prompt, model version, seed, references, parameter values, and result notes. Iteration without records is wasted effort.'],
         ["Don't switch model versions mid-series", 'Models have different visual languages. Changing versions can break consistency even with the same prompt and seed.'],
         ["Don't stuff prompts with 20 styles", 'Each aesthetic reference competes with the others. Pick one and commit. Add a second only if you want a deliberate hybrid.'],
@@ -1730,7 +1751,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
 
     const fields = ['b-subject','b-action','b-env','b-comp','b-medium','b-light','b-style','b-tech',
       'b-model','b-ar','b-s','b-c','b-no','b-sref','b-sw','b-oref','b-ow','b-mood','b-seed',
-      'b-raw','b-tile','b-weird','b-p'];
+      'b-raw','b-tile','b-weird','b-p','b-thinking'];
 
     function val(id) { const el = $(id); return el.value.trim(); }
     function on(id) { return $(id).checked; }
@@ -1750,7 +1771,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
       params.push('--s ' + val('b-s'));
       if (parseInt(val('b-c'), 10) > 0) params.push('--c ' + val('b-c'));
       if (on('b-raw')) params.push('--raw');
-      if (on('b-tile')) params.push('--tile');
+      if (val('b-tile')) params.push(val('b-tile'));
       if (on('b-weird')) params.push('--weird 250');
       if (val('b-no')) params.push('--no ' + val('b-no'));
       if (val('b-sref')) {
@@ -1763,6 +1784,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
       }
       if (on('b-p') || val('b-mood')) params.push('--p' + (val('b-mood') ? ' ' + val('b-mood') : ''));
       if (val('b-seed')) params.push('--seed ' + val('b-seed'));
+      if (on('b-thinking') && !val('b-model').includes('--thinking')) params.push('--thinking');
       params.push(val('b-model'));
 
       const full = text ? (text + ' ' + params.join(' ')) : '';
@@ -1777,8 +1799,15 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
 
       if (!val('b-subject')) h.push(['tip', 'Start with a concrete <strong>subject</strong>. Specific nouns beat vague adjectives.']);
 
-      // Omni Reference requires V7; V8 uses the Edit Model instead.
-      if (val('b-oref') && model !== '--v 7') h.push(['warn', '<code>--oref</code> (Omni Reference) requires <strong>V7</strong>. On V8, attach the subject image to the Edit Model instead.']);
+      // Omni Reference requires V7; V8 and V9 use the Edit Model instead.
+      if (val('b-oref') && model !== '--v 7') h.push(['warn', '<code>--oref</code> (Omni Reference) requires <strong>V7</strong>. On V8 and V9, attach the subject image to the Edit Model instead.']);
+
+      // Thinking and one-direction tiling are V9 features.
+      const thinking = on('b-thinking') || model.includes('--thinking');
+      if (thinking && !model.startsWith('--v 9')) h.push(['warn', '<code>--thinking</code> on the first pass is a <strong>V9</strong> feature. On V8.2, use Rerun (Thinking) on a finished job instead.']);
+      if (/--tile [xy]/.test(val('b-tile')) && !model.startsWith('--v 9')) h.push(['warn', '<code>' + val('b-tile') + '</code> is new in <strong>V9</strong>. Older models only support plain <code>--tile</code>.']);
+      if (/["“].+["”]/.test(val('b-subject') + val('b-action') + val('b-env')) && !thinking && model.startsWith('--v 9'))
+        h.push(['tip', 'Quoted text in the prompt? Add <code>--thinking</code> for cleaner typography on V9.']);
 
       // Raw + stylize advice.
       if (on('b-raw') && stylize > 200) h.push(['warn', '<code>--raw</code> with high <code>--s</code> fights itself. For literal output, drop stylize to ~50.']);
@@ -1796,7 +1825,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
         h.push(['warn', 'High chaos with <code>--hd</code> burns final-quality renders on exploration. Explore in SD, finalize in HD.']);
 
       // Niji note.
-      if (model.startsWith('--niji')) h.push(['tip', 'Niji is tuned for anime / manga / Eastern illustration styles.']);
+      if (model.startsWith('--niji')) h.push(['tip', 'Niji is tuned for anime / manga / Eastern illustration styles. It is a separate model and has no V9 version.']);
 
       // Too many style inputs.
       const styleInputs = [val('b-style'), val('b-sref'), on('b-p') || val('b-mood')].filter(Boolean).length;
