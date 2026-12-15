@@ -1812,7 +1812,9 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
       params.push('--s ' + val('b-s'));
       if (parseInt(val('b-c'), 10) > 0) params.push('--c ' + val('b-c'));
       if (on('b-raw')) params.push('--raw');
-      if (val('b-tile')) params.push(val('b-tile'));
+      // V9-only flags are left out on other models (the hints explain why).
+      const isV9 = val('b-model').startsWith('--v 9');
+      if (val('b-tile') && (isV9 || val('b-tile') === '--tile')) params.push(val('b-tile'));
       if (on('b-weird')) params.push('--weird 250');
       if (val('b-no')) params.push('--no ' + val('b-no'));
       if (val('b-sref')) {
@@ -1825,7 +1827,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
       }
       if (on('b-p') || val('b-mood')) params.push('--p' + (val('b-mood') ? ' ' + val('b-mood') : ''));
       if (val('b-seed')) params.push('--seed ' + val('b-seed'));
-      if (on('b-thinking') && !val('b-model').includes('--thinking')) params.push('--thinking');
+      if (on('b-thinking') && isV9 && !val('b-model').includes('--thinking')) params.push('--thinking');
       params.push(val('b-model'));
 
       const full = text ? (text + ' ' + params.join(' ')) : '';
@@ -1845,8 +1847,8 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
 
       // Thinking and one-direction tiling are V9 features.
       const thinking = on('b-thinking') || model.includes('--thinking');
-      if (thinking && !model.startsWith('--v 9')) h.push(['warn', '<code>--thinking</code> on the first pass is a <strong>V9</strong> feature. On V8.2, use Rerun (Thinking) on a finished job instead.']);
-      if (/--tile [xy]/.test(val('b-tile')) && !model.startsWith('--v 9')) h.push(['warn', '<code>' + val('b-tile') + '</code> is new in <strong>V9</strong>. Older models only support plain <code>--tile</code>.']);
+      if (thinking && !model.startsWith('--v 9')) h.push(['warn', '<code>--thinking</code> on the first pass is a <strong>V9</strong> feature. It is left out of the prompt. On V8.2, use Rerun (Thinking) on a finished job instead.']);
+      if (/--tile [xy]/.test(val('b-tile')) && !model.startsWith('--v 9')) h.push(['warn', '<code>' + val('b-tile') + '</code> is new in <strong>V9</strong>, so it is left out of the prompt. Older models only support plain <code>--tile</code>.']);
       if (/["“].+["”]/.test(val('b-subject') + val('b-action') + val('b-env')) && !thinking && model.startsWith('--v 9'))
         h.push(['tip', 'Quoted text in the prompt? Add <code>--thinking</code> for cleaner typography on V9.']);
 
