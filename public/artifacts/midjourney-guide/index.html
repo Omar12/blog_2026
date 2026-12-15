@@ -504,6 +504,8 @@
     margin-bottom: 3px;
   }
 
+  .step-content p strong { display: inline; font-size: inherit; margin: 0; }
+
   .step-content p {
     font-size: 12.5px;
     color: var(--text-muted);
@@ -1458,7 +1460,45 @@ cinematic street photography
       { p: 'Acts like a style assistant. Learns from images you\'ve liked and uses that information to tailor generations toward your taste. Useful for less generic outputs and building a consistent "house style."' },
       { pre: `a minimalist poster of Jupiter over a calm ocean,
 geometric shapes, elegant negative space --p --ar 2:3 --v ${V}` },
-      { callout: ['Profiles Across Versions', 'Your existing profiles, sref codes, and Moodboards carry over to V9. Your global V7 profile works on V8.1 and V8.2, but V8 profiles do not work on V7. A new profile targets your current default version, so set the version before you click New Profile.'] },
+      { callout: ['Profiles Across Versions', 'Your existing profiles, sref codes, and Moodboards carry over to V9. Your global V7 profile works on V8.1 and V8.2, but V8 profiles do not work on V7. A new profile targets your current default version. See <strong>Creating Profiles</strong> below for the full walkthrough.'] },
+    ],
+  },
+  {
+    id: 'profiles', group: 'References', nav: 'Creating Profiles',
+    title: 'Creating <em>Profiles</em>',
+    blocks: [
+      { p: 'A profile is a personalization model built from images you rate. You can keep several: one for your overall taste, plus one for each client, project, or look. Each profile has its own code, so you can call up exactly the taste you want in any prompt.' },
+      { sub: 'Build a Profile', blocks: [
+        { steps: [
+          ['Set the version first', `A new profile targets your current default version. Switch to V${V} (or whichever version you plan to use) <strong>before</strong> you create it.`],
+          ['Open Personalize', 'On the web, go to <strong>midjourney.com/personalize</strong> and click <strong>New Profile</strong>. You can also pick up a profile you started earlier.'],
+          ['Rate images', 'Pick the images you prefer from the pairs and sets you are shown. Your first profile unlocks after roughly 200 ratings. More ratings give a more precise profile.'],
+          ['Name it and copy the code', 'Give the profile a name you will recognize later, like "Client A: warm editorial", and copy its code.'],
+          ['Use it', 'Add <code>--p</code> to use your default profile, or <code>--p [code]</code> to use a specific one. You can also switch profiles on or off in the Settings menu.'],
+          ['Keep refining', 'Rate more images whenever results drift. Your code changes as you rate, so log the code you used with each finished image.'],
+        ] },
+      ] },
+      { sub: 'Rating Well', blocks: [
+        { cards: [
+          ['Do', 'Judge the look', 'Pick for color, light, texture, and composition, not for the subject you happen to like.'],
+          ['Do', 'Stay consistent', 'Hold one aesthetic in mind for the whole session. A profile that tries to love everything ends up generic.'],
+          ['Do', 'One look per profile', 'Make a new profile instead of teaching one profile two clashing styles.'],
+          ['Avoid', 'Rating when tired', 'Rushed, random picks add noise. Rate in short, focused sessions.'],
+        ] },
+      ] },
+      { sub: 'Using Profiles', blocks: [
+        { pre: `a quiet ceramic studio at dawn, handmade bowls drying on wooden shelves,
+soft window light, editorial interior photography --p [profile code] --s 250 --ar 3:2 --v ${V}` },
+        { table: [['Goal', 'Do This'],
+          ['Use your default taste', '<code>--p</code>'],
+          ['Use a specific profile', '<code>--p [code]</code>'],
+          ['Blend two profiles', '<code>--p [code1] [code2]</code>'],
+          ['Stronger profile effect', 'Raise <code>--s</code>. Lower it to let the prompt lead'],
+          ['Turn personalization off for one job', 'Leave out <code>--p</code> and switch it off in Settings'],
+        ] },
+        { callout: ['Versions', `Existing profiles carry over to V${V}. When you work across versions, pass the profile code explicitly. Plain <code>--p</code> uses your default profile, which may have been built for a different version.`] },
+        { callout: ['Profile or Moodboard?', 'Use a <strong>profile</strong> to teach Midjourney your taste by rating its images. Use a <strong>Moodboard</strong> when you already have the reference images for a project. Both go in <code>--p</code>, and you can combine them.', 'green'] },
+      ] },
     ],
   },
   {
@@ -1591,6 +1631,7 @@ soft overcast light, natural textures, calm atmosphere
         ['Match a subject', `Edit Model (<code>--edit</code>) on V${V}; <code>--oref</code> + <code>--ow</code> on V7`],
         ['Edit with words', 'Edit Model'],
         ['Use your taste', '<code>--p</code>'],
+        ['A taste per client or project', 'Separate profile, then <code>--p [code]</code>'],
         ['Use project style', 'Moodboard'],
         ['Seamless pattern', '<code>--tile</code>'],
         ['Repeat one direction only', '<code>--tile x</code> or <code>--tile y</code> (V9)'],
@@ -1771,7 +1812,9 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
       params.push('--s ' + val('b-s'));
       if (parseInt(val('b-c'), 10) > 0) params.push('--c ' + val('b-c'));
       if (on('b-raw')) params.push('--raw');
-      if (val('b-tile')) params.push(val('b-tile'));
+      // V9-only flags are left out on other models (the hints explain why).
+      const isV9 = val('b-model').startsWith('--v 9');
+      if (val('b-tile') && (isV9 || val('b-tile') === '--tile')) params.push(val('b-tile'));
       if (on('b-weird')) params.push('--weird 250');
       if (val('b-no')) params.push('--no ' + val('b-no'));
       if (val('b-sref')) {
@@ -1784,7 +1827,7 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
       }
       if (on('b-p') || val('b-mood')) params.push('--p' + (val('b-mood') ? ' ' + val('b-mood') : ''));
       if (val('b-seed')) params.push('--seed ' + val('b-seed'));
-      if (on('b-thinking') && !val('b-model').includes('--thinking')) params.push('--thinking');
+      if (on('b-thinking') && isV9 && !val('b-model').includes('--thinking')) params.push('--thinking');
       params.push(val('b-model'));
 
       const full = text ? (text + ' ' + params.join(' ')) : '';
@@ -1804,8 +1847,8 @@ if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoVi
 
       // Thinking and one-direction tiling are V9 features.
       const thinking = on('b-thinking') || model.includes('--thinking');
-      if (thinking && !model.startsWith('--v 9')) h.push(['warn', '<code>--thinking</code> on the first pass is a <strong>V9</strong> feature. On V8.2, use Rerun (Thinking) on a finished job instead.']);
-      if (/--tile [xy]/.test(val('b-tile')) && !model.startsWith('--v 9')) h.push(['warn', '<code>' + val('b-tile') + '</code> is new in <strong>V9</strong>. Older models only support plain <code>--tile</code>.']);
+      if (thinking && !model.startsWith('--v 9')) h.push(['warn', '<code>--thinking</code> on the first pass is a <strong>V9</strong> feature. It is left out of the prompt. On V8.2, use Rerun (Thinking) on a finished job instead.']);
+      if (/--tile [xy]/.test(val('b-tile')) && !model.startsWith('--v 9')) h.push(['warn', '<code>' + val('b-tile') + '</code> is new in <strong>V9</strong>, so it is left out of the prompt. Older models only support plain <code>--tile</code>.']);
       if (/["“].+["”]/.test(val('b-subject') + val('b-action') + val('b-env')) && !thinking && model.startsWith('--v 9'))
         h.push(['tip', 'Quoted text in the prompt? Add <code>--thinking</code> for cleaner typography on V9.']);
 
