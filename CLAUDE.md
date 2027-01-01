@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-Next.js 15 (App Router) personal blog with Tailwind CSS, dark/light theme support via `next-themes`.
+Next.js 16 (App Router) personal blog with Tailwind CSS, dark/light theme support via `next-themes`.
 
 ### Content Pipeline
 

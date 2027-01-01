@@ -290,7 +290,7 @@ Potential improvements:
 ## Credits
 
 Built with:
-- Next.js 15
+- Next.js 16
 - TypeScript
 - Intersection Observer API
 - RSS 2.0 Specification
