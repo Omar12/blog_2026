@@ -38,7 +38,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
 .cmd.o{color:var(--orange);background:var(--orange-dim)}
 .cmd.p{color:var(--purple);background:var(--purple-dim)}
 .cmd.y{color:var(--yellow);background:var(--yellow-dim)}
-.cmd-desc{color:var(--text-dim);font-size:11.5px;line-height:1.4}
+.cmd-desc{overflow-wrap:anywhere;color:var(--text-dim);font-size:11.5px;line-height:1.4}
 .shortcut-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);gap:10px}
 .shortcut-row:last-child{border-bottom:none}
 .keys{display:flex;gap:4px;flex-shrink:0}
@@ -76,6 +76,7 @@ kbd{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--surf
 .card.purple .ic{color:var(--purple);background:var(--purple-dim)}
 .card.orange .note .ic{color:var(--orange);background:var(--orange-dim)}
 .cols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0 16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr;gap:16px}}
 .col-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent-color,var(--orange));margin-bottom:8px}
 .col-h~.cmd-row{padding:4px 0}
 .col-h~.cmd-row .cmd-desc{font-size:11px}
@@ -91,15 +92,15 @@ kbd{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--surf
       <div class="subtitle">CLI · Slash Commands · Shortcuts · Pro Tips</div>
     </div>
   </div>
-  <div class="badge">v2.1.316 · Oct 2026</div>
+  <div class="badge">v2.1.358 · Jan 2027</div>
 </div>
 
 <div class="grid"></div>
 
 <div class="footer">
   <span>code.claude.com/docs</span>
-  <span><span class="pill po">Opus 5.5</span><span class="pill pt">Sonnet 5.5</span><span class="pill pp">Haiku 5.5</span><span class="pill po">Fable 5.1</span></span>
-  <span>claude.ai &nbsp;·&nbsp; 2026</span>
+  <span><span class="pill po">Opus 5.6</span><span class="pill pt">Sonnet 5.6</span><span class="pill pp">Haiku 5.5</span><span class="pill po">Fable 5.2</span></span>
+  <span>claude.ai &nbsp;·&nbsp; 2027</span>
 </div>
 
 <script>
@@ -144,9 +145,9 @@ const CARDS = [
       ['/compact', 'Summarize history, free context window'],
       ['/model', 'Switch model & save as default (press s for session only)'],
       ['/effort <level>', 'low · medium · high · xhigh · max · auto · ultracode'],
-      ['/fast', 'Fast Mode: Opus 5.5 up to 2.5x faster (usage credits)'],
+      ['/fast', 'Up to 2.5x faster on Opus 5.5 / Fable 5.2, higher price'],
       ['/plan [task]', 'Enter plan mode, optionally with a task'],
-      ['/code-review [level]', 'low…max · ultra (cloud); --fix applies, --comment posts to PR'],
+      ['/code-review [level]', 'low…max · ultra (cloud); --fix applies, --comment posts to PR, --stack covers stacked branches'],
       ['/context', 'Visualize context usage with optimization tips'],
       ['/usage', 'Cost, plan limits & stats (aliases /cost, /stats)'],
     ] },
@@ -180,6 +181,9 @@ const CARDS = [
       ['Ctrl S', 'Stash / restore prompt draft'],
       ['⌥ P', 'Switch model without clearing prompt'],
       ['⌥ O', 'Toggle fast mode'],
+      ['Shift ↑ ↓', 'Raise / lower effort (or Ctrl+X then = / -)'],
+      ['Ctrl Enter', 'Send queued messages now'],
+      ['Ctrl G', 'Edit prompt in your text editor'],
       ['Shift +drag', 'Reference a file in chat (not open it)'],
       ['!', 'Run shell command directly in session'],
       ['@', 'Reference file or directory inline'],
@@ -207,13 +211,13 @@ const CARDS = [
 
   { title: 'Model Selection Guide', color: 'orange', blocks: [
     { cmds: [
-      ['Opus 5.5', 'Default on every plan. Effort defaults to medium'],
-      ['Sonnet 5.5', 'Strong, cheaper everyday coding model'],
-      ['Haiku 5.5', 'Fastest and cheapest — simple or token-heavy tasks'],
-      ['Fable 5.1 ✨', 'Most capable (alias fable / best); never the default', true],
+      ['Opus 5.6', 'Default on Pro, Max, Ultra, Team & API (Enterprise: Opus 5.5) · $4/$20 per MTok'],
+      ['Sonnet 5.6', 'Lighter, well-scoped tasks · $2/$10 per MTok'],
+      ['Haiku 5.5', 'Fastest and cheapest — simple tasks'],
+      ['Fable 5.2 ✨', 'Most capable, for the hardest long tasks (alias fable); never the default · $8/$40', true],
       ['opusplan', 'Opus in plan mode, Sonnet for execution'],
     ] },
-    { note: '<strong style="color:var(--yellow)">Pro tip:</strong> Type `ultrathink` to run one turn at xhigh effort. Fast mode on Opus 4.8 is deprecated (removed Nov 30, 2026) — use Opus 5.5. `/model` saves your default again — press [[s]] in the picker for session only.' },
+    { note: '<strong style="color:var(--yellow)">Pro tip:</strong> All four default to medium effort. Type `ultrathink` to run one turn at xhigh. On the Anthropic API, Opus 5.6 has no fast mode yet — use `/model claude-opus-5-5` for that. The `best` alias now means `opus`, not Fable. `/model` saves your default — press [[s]] in the picker for session only.' },
   ] },
 
   { title: 'In-Session Syntax and References', color: 'purple', span: 2, blocks: [
@@ -234,15 +238,18 @@ const CARDS = [
   ] },
 
   { title: 'Custom Commands and Skills', color: 'teal', blocks: [
-    { p: 'Store prompts as Markdown files, invoke with `/name`' },
+    { p: 'Commands are now part of skills: store a prompt as Markdown, invoke with `/name`, or let Claude invoke it' },
     { cmds: [
-      ['~/.claude/commands/', 'Global — all projects'],
-      ['.claude/commands/', 'Project-scoped only'],
-      ['.claude/skills/<n>/SKILL.md', 'Skills — Claude can auto-invoke'],
+      ['.claude/skills/<n>/SKILL.md', 'Project skill'],
+      ['~/.claude/skills/<n>/SKILL.md', 'Personal — all projects'],
+      ['.claude/commands/<n>.md', 'Older format, still works'],
       ['/skill-doctor', 'Context cost & usage of each skill'],
     ] },
     { code: `
-      # .claude/commands/review.md
+      # .claude/skills/pr-check/SKILL.md
+      ---
+      description: Check a diff for bugs
+      ---
       Review this code for bugs,
       security issues, and edge cases.
       Be concise. Skip style nits.
@@ -274,9 +281,11 @@ const CARDS = [
 
   { title: 'GitHub and PR Integration', color: 'orange', blocks: [
     { cmds: [
-      ['/install-github-app', 'Install GitHub App + Actions workflow'],
+      ['/install-github-app', 'Install GitHub App, optional Actions workflow'],
       ['/code-review --comment', 'Post findings inline on a PR / GitLab MR'],
-      ['/autofix-pr', 'Cloud session pushes fixes when CI fails'],
+      ['/ship', 'Commit, push, open a PR, review it, then watch it'],
+      ['/steward', 'Watch your open PR; fix CI failures & review feedback'],
+      ['/autofix-pr', 'Same idea, from a cloud session'],
       ['--from-pr <#>', 'Pick up sessions linked to a PR'],
     ] },
     { p: "Customize the Action's prompt to keep it focused:" },
@@ -292,6 +301,7 @@ const CARDS = [
   { title: 'MCP Servers and Extensions', color: 'teal', blocks: [
     { cmds: [
       ['claude mcp add <name>', 'Add MCP server to config'],
+      ['claude mcp add --web <n> <url>', 'Add a remote server as a claude.ai connector'],
       ['claude mcp list', 'Show all configured servers'],
       ['claude mcp remove <n>', 'Remove a server'],
       ['claude mcp login <n>', "Run a server's OAuth flow from the shell"],
@@ -333,13 +343,13 @@ const CARDS = [
     { note: '💡 <strong>--worktree</strong> is great for risky refactors — work in isolation, then merge. <strong>--bare</strong> pairs with <strong>--dangerously-skip-permissions</strong> for fast, headless CI pipelines.' },
   ] },
 
-  { title: '🔌 Plugins & Background Sessions — NEW (2026)', color: 'teal', span: 3, blocks: [
+  { title: '🔌 Plugins & Background Sessions', color: 'teal', span: 3, blocks: [
     { cols: [
       [{ h: 'Plugin Commands' }, { cmds: [
         ['claude plugin install <name>', 'Install from marketplace'],
         ['claude plugin list', 'Show installed plugins'],
         ['claude plugin details <name>', 'Inventory + per-session token cost'],
-        ['claude plugin validate', 'Validate plugin manifest'],
+        ['claude plugin validate <path>', 'Validate plugin manifest'],
         ['/plugin', 'Browse & manage in-session'],
       ] }],
       [{ h: 'Background Sessions' }, { cmds: [
@@ -350,15 +360,16 @@ const CARDS = [
         ['/background · /fork', 'Detach this session · copy it to a new one'],
         ['/resume', 'Resume background sessions (marked bg)'],
       ] }],
-      [{ h: 'Hooks (33 events)' }, { events: `
+      [{ h: 'Hooks (35 events)' }, { events: `
         PreToolUse / PostToolUse — around a tool call
         PostToolBatch — after parallel tool calls
         PermissionRequest / Denied
-        UserPromptSubmit · Stop · StopFailure
+        UserPromptSubmit · Stop · StopFailure · Interrupt
         SessionStart · SessionEnd · Setup
         SubagentStart · SubagentStop
         Pre/PostCompact · Pre/PostModelSwitch
         FileChanged · CwdChanged · Notification
+        PreSkillShellCommand — before a skill's shell command
       ` }],
     ] },
   ] },
@@ -366,18 +377,44 @@ const CARDS = [
   { title: '✨ Auto Mode — Default Starting Mode (v2.1.283+)', color: 'purple', span: 3, blocks: [
     { cols: [
       [{ h: 'What it is' }, { p: 'A middle path between manual approval and `--dangerously-skip-permissions`. A classifier reviews every tool call before it runs, blocking risky actions while safe ones (local edits, declared installs, read-only HTTP, pushes to non-deploy branches) proceed. Now on all plans; interactive terminal & VS Code sessions start in it.' }],
-      [{ h: 'What it blocks' }, { p: '`curl | bash` · data exfiltration · prod deploys & migrations · force push / `reset --hard` · `terraform destroy` · IAM grants · destroying existing files. After 3 blocks in a row (or 20 total) it pauses and asks you.' }],
+      [{ h: 'What it blocks' }, { p: '`curl | bash` · data exfiltration · prod deploys & migrations · force push / `reset --hard` · `terraform destroy` · IAM grants · destroying existing files. After 3 blocks in a row (or 20 total) it pauses and asks you. Want a blocked command anyway? [[Ctrl+X]] then [[o]] allows it once, [[y]] always.' }],
       [{ h: 'How to enable' }, { cmds: [
         ['--permission-mode auto', 'Launch flag (also with -p)'],
         ['Shift+Tab', 'Cycle to auto mode in-session'],
         ['/auto-mode-setup', 'Teach the classifier your project'],
         ['claude auto-mode defaults', 'Print built-in rules'],
-      ] }, { p: '`--enable-auto-mode` was removed in v2.1.111. Persist with `"defaultMode": "auto"` in <em>user</em> settings only. Needs Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or Fable.' }],
+      ] }, { p: 'Persist with `"defaultMode": "auto"` in <em>user</em> settings only. Needs Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or Fable.' }],
     ] },
-    { note: "⚠️ Auto mode reduces risk vs. `--dangerously-skip-permissions` but doesn't eliminate it — still recommended to use in isolated/sandboxed environments. The classifier may occasionally allow borderline actions or block benign ones." },
+    { note: "⚠️ Auto mode reduces risk vs. `--dangerously-skip-permissions` but doesn't eliminate it — still recommended to use in isolated/sandboxed environments. The classifier may occasionally allow borderline actions or block benign ones. Update to v2.1.345+ before Feb 16, 2027, when the server-side check replaces the built-in one." },
   ] },
 
-  { title: '🆕 New Since May 2026', color: 'yellow', span: 3, blocks: [
+  { title: '🆕 New Since October 2026 (v2.1.317 → v2.1.358)', color: 'teal', span: 3, blocks: [
+    { cols: [
+      [{ h: 'Models & effort' }, { cmds: [
+        ['Opus 5.6 · Sonnet 5.6', 'New defaults (v2.1.354+); effort starts at medium again'],
+        ['Fable 5.2', 'Replaces 5.1 behind the fable alias, cheaper'],
+        ['claude --model claude-opus-5-5', 'Pin the previous Opus'],
+        ['/autocompact 500k', 'Auto-compact now near 400K on most 1M models; change it here'],
+      ] }],
+      [{ h: 'Commands' }, { cmds: [
+        ['/code-review --stack', 'Review a whole stack of branches in one run'],
+        ['/eval-builder', 'Test /code-review on your past PRs (beta)'],
+        ['/changelog', 'Searchable release notes (was /release-notes)'],
+        ['/diff', 'Now has a tab per repo in the session'],
+        ['/workflows → p', 'Resume a failed or stopped workflow'],
+      ] }],
+      [{ h: 'Extending & behavior' }, { cmds: [
+        ['server:skill', 'Skills served by MCP servers, in the / menu'],
+        ['REVIEW.md', 'Repo rules that /code-review now follows locally'],
+        ['Code Mode', 'Experimental: CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1'],
+        ['/loop', 'Recurring tasks run up to 30 days (was 7)'],
+        ['Sandbox', 'Saved SSH & cloud logins are hidden by default'],
+      ] }],
+    ] },
+    { note: '⚠️ `/advisor` is deprecated and turns off from January 5, 2027 — pick one strong model with `/model` instead. Fast mode on Opus 4.8 was removed on November 30, 2026.' },
+  ] },
+
+  { title: 'Added May – October 2026', color: 'yellow', span: 3, blocks: [
     { cols: [
       [{ cmds: [
         ['/goal <condition>', 'Keep working across turns until the condition is met'],
@@ -390,7 +427,7 @@ const CARDS = [
         ['/simplify', 'Review changed code for cleanups, apply fixes'],
         ['/run · /verify', 'Launch your app to see a change actually work'],
         ['/security-review', 'Scan branch diff for vulnerabilities'],
-        ['/advisor [model]', 'Second model consulted at key moments'],
+        ['/batch <instruction>', 'Split a big change across parallel worktree agents'],
         ['/autocompact', 'Set how full context gets before auto-compact'],
       ] }],
       [{ cmds: [
