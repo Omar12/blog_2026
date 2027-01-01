@@ -60,5 +60,13 @@ export const CLAUDE_ARTIFACTS: ClaudeArtifact[] = [
     date: '2026-12-03',
     tags: ['guide', 'photography', 'gaming'],
     type: 'html'
+  },
+  {
+    slug: 'light-and-color',
+    title: 'Light & Color',
+    description: 'An interactive photography course on lighting, color correction and grading, paired with a GTA VI photo mode field guide.',
+    date: '2027-01-01',
+    tags: ['guide', 'photography', 'color'],
+    type: 'html'
   }
 ];
