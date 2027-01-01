@@ -18,7 +18,7 @@ A modern, minimalist blog built with Next.js, featuring a beautiful pastel color
 
 ## Tech Stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) with App Router
+- **Framework**: [Next.js 16](https://nextjs.org/) with App Router
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/)
 - **Content**: Markdown with [gray-matter](https://github.com/jonschlinkert/gray-matter)
